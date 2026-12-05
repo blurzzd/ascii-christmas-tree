@@ -199,10 +199,19 @@ export function classifyTreeCharacter(
   char: string,
   rowIndex: number,
   colIndex: number,
-  totalRows: number
+  totalRows: number,
+  lineLength = 0,
+  snowfallEnabled = false
 ): CharacterRole {
   if (char === ' ') {
     return 'space';
+  }
+  if (
+    snowfallEnabled &&
+    lineLength > 4 &&
+    (colIndex < 2 || colIndex >= lineLength - 2)
+  ) {
+    return 'snow';
   }
   if (rowIndex === 0 && (STAR_SET.has(char) || char === '*' || char === '+' || char === '^')) {
     return 'star';

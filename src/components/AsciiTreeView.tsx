@@ -30,9 +30,17 @@ export const AsciiTreeView: React.FC<AsciiTreeViewProps> = ({
   const getCharStyle = (
     char: string,
     rowIdx: number,
-    colIdx: number
+    colIdx: number,
+    lineLength: number
   ): TextStyle => {
-    const role = classifyTreeCharacter(char, rowIdx, colIdx, lines.length);
+    const role = classifyTreeCharacter(
+      char,
+      rowIdx,
+      colIdx,
+      lines.length,
+      lineLength,
+      lineLength >= 13
+    );
 
     switch (role) {
       case 'star':
@@ -111,8 +119,11 @@ export const AsciiTreeView: React.FC<AsciiTreeViewProps> = ({
           allowFontScaling={false}
         >
           {Array.from(line).map((ch, colIdx) => (
-            <Text key={colIdx} style={getCharStyle(ch, rowIdx, colIdx)}>
-              {ch}
+            <Text
+              key={colIdx}
+              style={getCharStyle(ch, rowIdx, colIdx, Array.from(line).length)}
+            >
+              {ch === ' ' ? '\u00A0' : ch}
             </Text>
           ))}
         </Text>
@@ -129,6 +140,6 @@ const styles = StyleSheet.create({
   row: {
     fontWeight: '600',
     letterSpacing: 0.5,
-    textAlign: 'center',
+    textAlign: 'left',
   },
 });

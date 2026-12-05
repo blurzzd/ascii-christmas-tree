@@ -31,13 +31,15 @@ extension Color {
 
 // MARK: - Lightweight Monospaced AttributedString ASCII Tree Renderer
 
-/// Renders the entire ASCII Christmas tree as a single SwiftUI Text(AttributedString)
-/// with run-length color coalescing so the archived WidgetKit view stays tiny and
-/// never triggers Dynamic Island archive-size or memory dismissals.
+/// Renders the entire ASCII Christmas tree as a single SwiftUI Text(AttributedString).
+/// Uses leading alignment + non-breaking spaces (U+00A0) so CoreText never strips
+/// trailing whitespace and every branch, ornament, and trunk stays locked to a rigid
+/// monospaced grid regardless of asymmetric snowfall characters.
 @available(iOS 16.2, *)
 private struct ASCIITreeCanvas: View {
     let state: TreeActivityAttributes.ContentState
     let fontSize: CGFloat
+    var lineSpacing: CGFloat = 1
 
     private static let starSet: Set<Character> = ["★", "✶", "✦"]
     private static let primaryOrnamentSet: Set<Character> = ["o", "O", "@", "◉", "✧"]
@@ -48,10 +50,9 @@ private struct ASCIITreeCanvas: View {
     var body: some View {
         Text(buildAttributedTree())
             .font(.system(size: fontSize, weight: .semibold, design: .monospaced))
-            .multilineTextAlignment(.center)
-            .lineSpacing(1)
-            .minimumScaleFactor(0.65)
-            .fixedSize(horizontal: false, vertical: true)
+            .multilineTextAlignment(.leading)
+            .lineSpacing(lineSpacing)
+            .fixedSize(horizontal: true, vertical: true)
     }
 
     private func buildAttributedTree() -> AttributedString {
@@ -60,12 +61,22 @@ private struct ASCIITreeCanvas: View {
         let ornamentPrimary = Color(hex: state.ornamentPrimaryHex)
         let ornamentSecondary = Color(hex: state.ornamentSecondaryHex)
         let trunkColor = Color(hex: state.trunkHex)
-        let snowColor = Color(hex: state.snowHex).opacity(0.88)
+        let snowColor = Color(hex: state.snowHex).opacity(0.9)
         let totalRows = state.treeLines.count
+        let maxCols = state.treeLines.map { $0.count }.max() ?? 0
 
         var output = AttributedString()
 
-        for (rowIndex, line) in state.treeLines.enumerated() {
+        for (rowIndex, rawLine) in state.treeLines.enumerated() {
+            // Normalize every row to identical width and preserve spaces with U+00A0
+            let paddedLine: String
+            if rawLine.count < maxCols {
+                paddedLine = rawLine + String(repeating: " ", count: maxCols - rawLine.count)
+            } else {
+                paddedLine = rawLine
+            }
+
+            let lineLen = paddedLine.count
             var currentRun = ""
             var currentColor: Color?
 
@@ -79,12 +90,15 @@ private struct ASCIITreeCanvas: View {
                 currentRun = ""
             }
 
-            for (colIndex, ch) in line.enumerated() {
+            for (colIndex, ch) in paddedLine.enumerated() {
+                let renderChar: Character = (ch == " ") ? "\u{00A0}" : ch
                 let color = colorForCharacter(
                     ch,
                     rowIndex: rowIndex,
                     colIndex: colIndex,
                     totalRows: totalRows,
+                    lineLength: lineLen,
+                    snowfallEnabled: state.snowfallEnabled,
                     foliageColor: foliageColor,
                     starColor: starColor,
                     ornamentPrimary: ornamentPrimary,
@@ -94,11 +108,11 @@ private struct ASCIITreeCanvas: View {
                 )
 
                 if currentColor == color {
-                    currentRun.append(ch)
+                    currentRun.append(renderChar)
                 } else {
                     flushRun()
                     currentColor = color
-                    currentRun = String(ch)
+                    currentRun = String(renderChar)
                 }
             }
             flushRun()
@@ -116,6 +130,8 @@ private struct ASCIITreeCanvas: View {
         rowIndex: Int,
         colIndex: Int,
         totalRows: Int,
+        lineLength: Int,
+        snowfallEnabled: Bool,
         foliageColor: Color,
         starColor: Color,
         ornamentPrimary: Color,
@@ -125,6 +141,10 @@ private struct ASCIITreeCanvas: View {
     ) -> Color {
         if ch == " " {
             return foliageColor
+        }
+        // Any non-space glyph in the outer 2 snowfall margin columns is a snowflake
+        if snowfallEnabled && (colIndex < 2 || colIndex >= lineLength - 2) {
+            return snowColor
         }
         if rowIndex == 0 && (Self.starSet.contains(ch) || ch == "*" || ch == "+" || ch == "^") {
             return starColor
@@ -197,7 +217,7 @@ private struct LockScreenTreeView: View {
         let snowColor = Color(hex: state.snowHex)
 
         HStack(spacing: 14) {
-            ASCIITreeCanvas(state: state, fontSize: 11)
+            ASCIITreeCanvas(state: state, fontSize: 11, lineSpacing: 1)
                 .padding(.vertical, 2)
 
             VStack(alignment: .leading, spacing: 4) {
@@ -283,15 +303,15 @@ public struct ChristmasTreeLiveActivity: Widget {
                 }
 
                 DynamicIslandExpandedRegion(.bottom) {
-                    VStack(spacing: 4) {
-                        ASCIITreeCanvas(state: state, fontSize: 11)
+                    VStack(spacing: 2) {
+                        ASCIITreeCanvas(state: state, fontSize: 9.5, lineSpacing: 0)
                         Text("· \(state.subtitle) ·")
-                            .font(.system(size: 10, weight: .medium, design: .monospaced))
+                            .font(.system(size: 9.5, weight: .medium, design: .monospaced))
                             .foregroundColor(snowColor.opacity(0.9))
                             .lineLimit(1)
                     }
                     .frame(maxWidth: .infinity)
-                    .padding(.bottom, 2)
+                    .padding(.bottom, 1)
                 }
             } compactLeading: {
                 MiniTreeGlyph(state: state)
