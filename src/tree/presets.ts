@@ -257,6 +257,7 @@ export const DEFAULT_PREFERENCES: TreePreferences = {
   themeId: 'evergreen',
   twinklingEnabled: true,
   snowfallEnabled: true,
+  backgroundGpsEnabled: false,
   subtitle: 'Merry & Bright',
 };
 

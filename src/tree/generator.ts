@@ -145,16 +145,26 @@ export function buildLiveActivityPayload(
   const theme = COLOR_THEMES[prefs.themeId];
   const rendered = generateTreeFrame(prefs, frameIndex);
 
+  const frameCount = prefs.twinklingEnabled ? TOTAL_TWINKLE_FRAMES : 1;
+  const precomputed = Array.from({ length: frameCount }, (_, idx) =>
+    generateTreeFrame(prefs, idx)
+  );
+
   return {
     designName: design.name,
     treeLines: rendered.lines,
     compactLeading: rendered.compactLeading,
     compactTrailing: rendered.compactTrailing,
     minimalSymbol: rendered.minimalSymbol,
+    allFrames: precomputed.map((f) => f.lines),
+    allCompactLeading: precomputed.map((f) => f.compactLeading),
+    allCompactTrailing: precomputed.map((f) => f.compactTrailing),
+    allMinimalSymbols: precomputed.map((f) => f.minimalSymbol),
     subtitle: prefs.subtitle.trim() || 'Merry & Bright',
     frameIndex: rendered.frameIndex,
     twinklingEnabled: prefs.twinklingEnabled,
     snowfallEnabled: prefs.snowfallEnabled,
+    backgroundGpsEnabled: prefs.backgroundGpsEnabled,
     foliageHex: theme.foliageHex,
     starHex: theme.starHex,
     ornamentPrimaryHex: theme.ornamentPrimaryHex,

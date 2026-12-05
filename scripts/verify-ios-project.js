@@ -24,6 +24,7 @@ const requiredFiles = [
   `ios/${appName}/${appName}.entitlements`,
   `ios/${appName}/${appName}-Bridging-Header.h`,
   `ios/${appName}/TreeActivityAttributes.swift`,
+  `ios/${appName}/BackgroundLocationKeeper.swift`,
   `ios/${appName}/TreeLiveActivityModule.swift`,
   `ios/${appName}/TreeLiveActivityModule.m`,
   `ios/${widgetName}/TreeActivityAttributes.swift`,
@@ -40,15 +41,23 @@ for (const file of requiredFiles) {
   check(`File exists: ${file}`, fs.existsSync(path.join(root, file)));
 }
 
-// 2. Main Info.plist Live Activities flags
+// 2. Main Info.plist Live Activities & optional Background GPS flags
 const mainInfoPlist = readText(`ios/${appName}/Info.plist`) || '';
 check(
   'Main Info.plist enables NSSupportsLiveActivities',
   /<key>NSSupportsLiveActivities<\/key>\s*<true\/>/.test(mainInfoPlist)
 );
 check(
-  'Main Info.plist sets NSSupportsLiveActivitiesFrequentUpdates to false',
-  /<key>NSSupportsLiveActivitiesFrequentUpdates<\/key>\s*<false\/>/.test(mainInfoPlist)
+  'Main Info.plist enables NSSupportsLiveActivitiesFrequentUpdates',
+  /<key>NSSupportsLiveActivitiesFrequentUpdates<\/key>\s*<true\/>/.test(mainInfoPlist)
+);
+check(
+  'Main Info.plist declares UIBackgroundModes location',
+  /<key>UIBackgroundModes<\/key>[\s\S]*?<string>location<\/string>/.test(mainInfoPlist)
+);
+check(
+  'Main Info.plist declares NSLocationAlwaysAndWhenInUseUsageDescription',
+  mainInfoPlist.includes('NSLocationAlwaysAndWhenInUseUsageDescription')
 );
 
 // 3. Minimal entitlements (no unnecessary App Groups that break free-cert signing)

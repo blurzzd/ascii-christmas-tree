@@ -4,9 +4,18 @@ import { LiveActivityPayload, LiveActivityStatus } from '../tree/types';
 
 interface NativeTreeLiveActivityModule {
   getStatus(): Promise<LiveActivityStatus>;
-  startActivity(
-    payload: LiveActivityPayload
-  ): Promise<{ activityId: string; warning?: string }>;
+  requestBackgroundLocationPermission(): Promise<{ locationAuthStatus: string }>;
+  setBackgroundKeepAlive(enabled: boolean): Promise<{
+    enabled: boolean;
+    backgroundGpsActive: boolean;
+    locationAuthStatus: string;
+  }>;
+  startActivity(payload: LiveActivityPayload): Promise<{
+    activityId: string;
+    backgroundGpsActive?: boolean;
+    locationAuthStatus?: string;
+    warning?: string;
+  }>;
   updateActivity(payload: LiveActivityPayload): Promise<{ updated: boolean; activityId: string | null }>;
   endActivity(): Promise<{ ended: boolean }>;
 }
@@ -50,13 +59,43 @@ export async function getLiveActivityStatus(): Promise<LiveActivityStatus> {
 
 export async function startTreeLiveActivity(
   payload: LiveActivityPayload
-): Promise<{ activityId: string; warning?: string }> {
+): Promise<{
+  activityId: string;
+  backgroundGpsActive?: boolean;
+  locationAuthStatus?: string;
+  warning?: string;
+}> {
   if (!nativeModule) {
     throw new Error(
       'Native Live Activity module is unavailable in this runtime. Use a native iOS build.'
     );
   }
   return nativeModule.startActivity(payload);
+}
+
+export async function setBackgroundGpsKeepAlive(
+  enabled: boolean
+): Promise<{
+  enabled: boolean;
+  backgroundGpsActive: boolean;
+  locationAuthStatus: string;
+}> {
+  if (!nativeModule) {
+    return {
+      enabled: false,
+      backgroundGpsActive: false,
+      locationAuthStatus: 'unsupported',
+    };
+  }
+  return nativeModule.setBackgroundKeepAlive(enabled);
+}
+
+export async function requestBackgroundLocationAccess(): Promise<string> {
+  if (!nativeModule) {
+    return 'unsupported';
+  }
+  const result = await nativeModule.requestBackgroundLocationPermission();
+  return result.locationAuthStatus;
 }
 
 export async function updateTreeLiveActivity(

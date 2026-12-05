@@ -3,6 +3,17 @@ import Foundation
 
 @objc(TreeLiveActivityModule)
 final class TreeLiveActivityModule: NSObject {
+    private static let stateQueue = DispatchQueue(label: "com.asciichristmastree.liveactivity.state")
+
+    private static var cachedFrames: [[String]] = []
+    private static var cachedCompactLeading: [String] = []
+    private static var cachedCompactTrailing: [String] = []
+    private static var cachedMinimalSymbols: [String] = []
+    private static var cachedBaseState: Any? // TreeActivityAttributes.ContentState on iOS 16.1+
+    private static var currentFrameIndex: Int = 0
+    private static var backgroundKeepAliveEnabled: Bool = false
+    private static var lastKnownStateNote: String?
+
     @objc
     static func requiresMainQueueSetup() -> Bool {
         return false
@@ -15,17 +26,24 @@ final class TreeLiveActivityModule: NSObject {
     ) {
         if #available(iOS 16.2, *) {
             let authInfo = ActivityAuthorizationInfo()
-            let active = Activity<TreeActivityAttributes>.activities.first
+            let activities = Activity<TreeActivityAttributes>.activities
+            let active = activities.first(where: {
+                $0.activityState == .active || $0.activityState == .stale
+            })
             var result: [String: Any] = [
                 "isSupported": true,
                 "areActivitiesEnabled": authInfo.areActivitiesEnabled,
                 "isActive": active != nil,
-                "activityId": active?.id ?? NSNull()
+                "activityId": active?.id ?? NSNull(),
+                "backgroundGpsActive": BackgroundLocationKeeper.shared.isActive,
+                "locationAuthStatus": BackgroundLocationKeeper.shared.authorizationStatusString
             ]
             if !authInfo.areActivitiesEnabled {
                 result["reason"] = "Live Activities are disabled for ASCII Christmas Tree in iOS Settings."
             } else if let extWarning = Self.extensionIntegrityWarning() {
                 result["reason"] = extWarning
+            } else if active == nil, let note = Self.stateQueue.sync(execute: { Self.lastKnownStateNote }) {
+                result["reason"] = note
             }
             resolve(result)
         } else {
@@ -34,9 +52,56 @@ final class TreeLiveActivityModule: NSObject {
                 "areActivitiesEnabled": false,
                 "isActive": false,
                 "activityId": NSNull(),
+                "backgroundGpsActive": false,
+                "locationAuthStatus": "unsupported",
                 "reason": "Live Activities require iOS 16.2 or later."
             ])
         }
+    }
+
+    @objc(requestBackgroundLocationPermission:rejecter:)
+    func requestBackgroundLocationPermission(
+        _ resolve: @escaping RCTPromiseResolveBlock,
+        rejecter reject: @escaping RCTPromiseRejectBlock
+    ) {
+        BackgroundLocationKeeper.shared.requestPermission()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+            resolve([
+                "locationAuthStatus": BackgroundLocationKeeper.shared.authorizationStatusString
+            ])
+        }
+    }
+
+    @objc(setBackgroundKeepAlive:resolver:rejecter:)
+    func setBackgroundKeepAlive(
+        _ enabled: Bool,
+        resolver resolve: @escaping RCTPromiseResolveBlock,
+        rejecter reject: @escaping RCTPromiseRejectBlock
+    ) {
+        Self.stateQueue.sync {
+            Self.backgroundKeepAliveEnabled = enabled
+        }
+
+        if #available(iOS 16.2, *) {
+            let hasActive = Activity<TreeActivityAttributes>.activities.contains(where: {
+                $0.activityState == .active || $0.activityState == .stale
+            })
+            if enabled && hasActive {
+                Self.startBackgroundKeeperIfNeeded()
+            } else if !enabled {
+                BackgroundLocationKeeper.shared.stop()
+            } else {
+                BackgroundLocationKeeper.shared.requestPermission()
+            }
+        } else if !enabled {
+            BackgroundLocationKeeper.shared.stop()
+        }
+
+        resolve([
+            "enabled": enabled,
+            "backgroundGpsActive": BackgroundLocationKeeper.shared.isActive,
+            "locationAuthStatus": BackgroundLocationKeeper.shared.authorizationStatusString
+        ])
     }
 
     @objc(startActivity:resolver:rejecter:)
@@ -62,10 +127,11 @@ final class TreeLiveActivityModule: NSObject {
 
         let designName = (payload["designName"] as? String) ?? "Classic Pine"
         let state = Self.makeContentState(from: payload)
+        let keepAlive = (payload["backgroundGpsEnabled"] as? Bool) ?? false
+        Self.cacheFrames(from: payload, baseState: state, keepAlive: keepAlive)
         let extWarning = Self.extensionIntegrityWarning()
 
         Task {
-            // End any existing ASCII tree Live Activity before creating a fresh one
             for existing in Activity<TreeActivityAttributes>.activities {
                 await existing.end(nil, dismissalPolicy: .immediate)
             }
@@ -82,7 +148,23 @@ final class TreeLiveActivityModule: NSObject {
                     content: content,
                     pushType: nil
                 )
-                var response: [String: Any] = ["activityId": activity.id]
+
+                Self.stateQueue.sync {
+                    Self.lastKnownStateNote = nil
+                }
+                Self.observeActivityLifecycle(activity)
+
+                if keepAlive {
+                    Self.startBackgroundKeeperIfNeeded()
+                } else {
+                    BackgroundLocationKeeper.shared.stop()
+                }
+
+                var response: [String: Any] = [
+                    "activityId": activity.id,
+                    "backgroundGpsActive": keepAlive,
+                    "locationAuthStatus": BackgroundLocationKeeper.shared.authorizationStatusString
+                ]
                 if let warning = extWarning {
                     response["warning"] = warning
                 }
@@ -110,15 +192,27 @@ final class TreeLiveActivityModule: NSObject {
         }
 
         let state = Self.makeContentState(from: payload)
+        let keepAlive = (payload["backgroundGpsEnabled"] as? Bool)
+            ?? Self.stateQueue.sync { Self.backgroundKeepAliveEnabled }
+        Self.cacheFrames(from: payload, baseState: state, keepAlive: keepAlive)
 
         Task {
-            guard let active = Activity<TreeActivityAttributes>.activities.first else {
+            guard let active = Activity<TreeActivityAttributes>.activities.first(where: {
+                $0.activityState == .active || $0.activityState == .stale
+            }) else {
                 resolve(["updated": false, "activityId": NSNull()])
                 return
             }
 
             let content = ActivityContent(state: state, staleDate: nil)
             await active.update(content)
+
+            if keepAlive {
+                Self.startBackgroundKeeperIfNeeded()
+            } else {
+                BackgroundLocationKeeper.shared.stop()
+            }
+
             resolve(["updated": true, "activityId": active.id])
         }
     }
@@ -128,9 +222,15 @@ final class TreeLiveActivityModule: NSObject {
         _ resolve: @escaping RCTPromiseResolveBlock,
         rejecter reject: @escaping RCTPromiseRejectBlock
     ) {
+        BackgroundLocationKeeper.shared.stop()
+
         guard #available(iOS 16.2, *) else {
             resolve(["ended": false])
             return
+        }
+
+        Self.stateQueue.sync {
+            Self.lastKnownStateNote = nil
         }
 
         Task {
@@ -139,6 +239,104 @@ final class TreeLiveActivityModule: NSObject {
                 await activity.end(nil, dismissalPolicy: .immediate)
             }
             resolve(["ended": !activities.isEmpty])
+        }
+    }
+
+    @available(iOS 16.2, *)
+    private static func observeActivityLifecycle(_ activity: Activity<TreeActivityAttributes>) {
+        Task.detached(priority: .utility) {
+            for await newState in activity.activityStateUpdates {
+                switch newState {
+                case .active:
+                    break
+                case .stale:
+                    stateQueue.sync {
+                        lastKnownStateNote = "Live Activity became stale; tap Restart to refresh."
+                    }
+                case .dismissed:
+                    stateQueue.sync {
+                        lastKnownStateNote = "Live Activity was dismissed by iOS or swiped away."
+                    }
+                    BackgroundLocationKeeper.shared.stop()
+                case .ended:
+                    stateQueue.sync {
+                        lastKnownStateNote = nil
+                    }
+                    BackgroundLocationKeeper.shared.stop()
+                @unknown default:
+                    break
+                }
+            }
+        }
+    }
+
+    @available(iOS 16.2, *)
+    private static func startBackgroundKeeperIfNeeded() {
+        BackgroundLocationKeeper.shared.start(intervalSeconds: 15.0) {
+            Self.advanceBackgroundTwinkleFrame()
+        }
+    }
+
+    @available(iOS 16.2, *)
+    private static func advanceBackgroundTwinkleFrame() {
+        let snapshot: (TreeActivityAttributes.ContentState, Int)? = stateQueue.sync {
+            guard let base = cachedBaseState as? TreeActivityAttributes.ContentState,
+                  base.twinklingEnabled,
+                  !cachedFrames.isEmpty else {
+                return nil
+            }
+            let nextIdx = (currentFrameIndex + 1) % cachedFrames.count
+            currentFrameIndex = nextIdx
+
+            var next = base
+            next.treeLines = cachedFrames[nextIdx]
+            if nextIdx < cachedCompactLeading.count {
+                next.compactLeading = cachedCompactLeading[nextIdx]
+            }
+            if nextIdx < cachedCompactTrailing.count {
+                next.compactTrailing = cachedCompactTrailing[nextIdx]
+            }
+            if nextIdx < cachedMinimalSymbols.count {
+                next.minimalSymbol = cachedMinimalSymbols[nextIdx]
+            }
+            next.frameIndex = nextIdx
+            cachedBaseState = next
+            return (next, nextIdx)
+        }
+
+        guard let (nextState, _) = snapshot else { return }
+
+        Task.detached(priority: .utility) {
+            guard let active = Activity<TreeActivityAttributes>.activities.first(where: {
+                $0.activityState == .active || $0.activityState == .stale
+            }) else {
+                BackgroundLocationKeeper.shared.stop()
+                return
+            }
+            let content = ActivityContent(state: nextState, staleDate: nil)
+            await active.update(content)
+        }
+    }
+
+    @available(iOS 16.1, *)
+    private static func cacheFrames(
+        from payload: NSDictionary,
+        baseState: TreeActivityAttributes.ContentState,
+        keepAlive: Bool
+    ) {
+        stateQueue.sync {
+            cachedBaseState = baseState
+            currentFrameIndex = baseState.frameIndex
+            backgroundKeepAliveEnabled = keepAlive
+
+            if let frames = payload["allFrames"] as? [[String]], !frames.isEmpty {
+                cachedFrames = frames
+            } else {
+                cachedFrames = [baseState.treeLines]
+            }
+            cachedCompactLeading = (payload["allCompactLeading"] as? [String]) ?? [baseState.compactLeading]
+            cachedCompactTrailing = (payload["allCompactTrailing"] as? [String]) ?? [baseState.compactTrailing]
+            cachedMinimalSymbols = (payload["allMinimalSymbols"] as? [String]) ?? [baseState.minimalSymbol]
         }
     }
 
@@ -167,10 +365,6 @@ final class TreeLiveActivityModule: NSObject {
         )
     }
 
-    /// Detects the two most common sideloading issues that cause Activity.request()
-    /// to succeed silently without displaying anything on the Dynamic Island / Lock Screen:
-    /// 1. The installer removed PlugIns/ChristmasTreeWidgetExtension.appex.
-    /// 2. The installer changed the main app's bundle ID without matching the extension's bundle ID prefix.
     private static func extensionIntegrityWarning() -> String? {
         let mainBundleId = Bundle.main.bundleIdentifier ?? ""
         guard let plugInsURL = Bundle.main.builtInPlugInsURL,

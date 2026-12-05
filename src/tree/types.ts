@@ -70,6 +70,7 @@ export interface TreePreferences {
   themeId: ColorThemeId;
   twinklingEnabled: boolean;
   snowfallEnabled: boolean;
+  backgroundGpsEnabled: boolean;
   subtitle: string;
 }
 
@@ -87,10 +88,15 @@ export interface LiveActivityPayload {
   compactLeading: string;
   compactTrailing: string;
   minimalSymbol: string;
+  allFrames: string[][];
+  allCompactLeading: string[];
+  allCompactTrailing: string[];
+  allMinimalSymbols: string[];
   subtitle: string;
   frameIndex: number;
   twinklingEnabled: boolean;
   snowfallEnabled: boolean;
+  backgroundGpsEnabled: boolean;
   foliageHex: string;
   starHex: string;
   ornamentPrimaryHex: string;
@@ -106,5 +112,7 @@ export interface LiveActivityStatus {
   areActivitiesEnabled: boolean;
   isActive: boolean;
   activityId: string | null;
+  backgroundGpsActive?: boolean;
+  locationAuthStatus?: string;
   reason?: string;
 }

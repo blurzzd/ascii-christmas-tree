@@ -11,13 +11,14 @@
 		3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */; };
 		BB2F792D24A3F905000567C9 /* Expo.plist in Resources */ = {isa = PBXBuildFile; fileRef = BB2F792C24A3F905000567C9 /* Expo.plist */; };
 		F11748422D0307B40044C1D9 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F11748412D0307B40044C1D9 /* AppDelegate.swift */; };
-		27E915DADF11457690AE440C /* TreeActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52D7D26BB5D846E9900542E5 /* TreeActivityAttributes.swift */; };
-		9F027DF474104577BED37960 /* TreeLiveActivityModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A9A65631FBB49B1AEAF921A /* TreeLiveActivityModule.swift */; };
-		F8A6087AB14749A788AD6C1D /* TreeLiveActivityModule.m in Sources */ = {isa = PBXBuildFile; fileRef = 0BA231B7D6D042399D551150 /* TreeLiveActivityModule.m */; };
-		66061BB10F1A456E8A0CC8E8 /* ChristmasTreeWidgetExtension.appex in Copy Files */ = {isa = PBXBuildFile; fileRef = 16B5C469346A46D9BD2E4937 /* ChristmasTreeWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		BBF057BEC638422C9BBDE1F4 /* TreeActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28BF554CAE224A60B9654FFF /* TreeActivityAttributes.swift */; };
-		9A70A8702859409FB42A46F1 /* ChristmasTreeLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB358A3B6ACE43A3B292E2B7 /* ChristmasTreeLiveActivity.swift */; };
-		DE39B9F31A584E1A97DE16B7 /* ChristmasTreeWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8CCDF03D5BF48538FD2BBFF /* ChristmasTreeWidgetBundle.swift */; };
+		B257CEDDF8F848C4A452173F /* TreeActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E537DB75DFE424A8E717782 /* TreeActivityAttributes.swift */; };
+		FDDC6929215145999ADEB584 /* BackgroundLocationKeeper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CEE63F0079942FC848A0970 /* BackgroundLocationKeeper.swift */; };
+		75EBA9ACC5554FD6A0280E7B /* TreeLiveActivityModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 663C640BB82A429CA8D73DD9 /* TreeLiveActivityModule.swift */; };
+		3B507F168647438F81560124 /* TreeLiveActivityModule.m in Sources */ = {isa = PBXBuildFile; fileRef = EC9DFE8B8F4E448CB43156FE /* TreeLiveActivityModule.m */; };
+		18F395B8424B401EA23C956B /* ChristmasTreeWidgetExtension.appex in Copy Files */ = {isa = PBXBuildFile; fileRef = 7B3EE169E4B74DCC9A40E83B /* ChristmasTreeWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		B059B9A7FAA7484FA8EDAAAF /* TreeActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83787496B38A4DEA9C806DDF /* TreeActivityAttributes.swift */; };
+		45DD96B100244B9791C53A0B /* ChristmasTreeLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8563452BD8594C3EAB012FF0 /* ChristmasTreeLiveActivity.swift */; };
+		1D91EE771AB2405395AD18BA /* ChristmasTreeWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18C69CAE44914B20B0247BE7 /* ChristmasTreeWidgetBundle.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -29,15 +30,16 @@
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 		F11748412D0307B40044C1D9 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = ASCIIChristmasTree/AppDelegate.swift; sourceTree = "<group>"; };
 		F11748442D0722820044C1D9 /* ASCIIChristmasTree-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "ASCIIChristmasTree-Bridging-Header.h"; path = "ASCIIChristmasTree/ASCIIChristmasTree-Bridging-Header.h"; sourceTree = "<group>"; };
-		52D7D26BB5D846E9900542E5 /* TreeActivityAttributes.swift */ = {isa = PBXFileReference; name = "TreeActivityAttributes.swift"; path = "ASCIIChristmasTree/TreeActivityAttributes.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
-		6A9A65631FBB49B1AEAF921A /* TreeLiveActivityModule.swift */ = {isa = PBXFileReference; name = "TreeLiveActivityModule.swift"; path = "ASCIIChristmasTree/TreeLiveActivityModule.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
-		0BA231B7D6D042399D551150 /* TreeLiveActivityModule.m */ = {isa = PBXFileReference; name = "TreeLiveActivityModule.m"; path = "ASCIIChristmasTree/TreeLiveActivityModule.m"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; explicitFileType = undefined; includeInIndex = 0; };
-		16B5C469346A46D9BD2E4937 /* ChristmasTreeWidgetExtension.appex */ = {isa = PBXFileReference; name = "ChristmasTreeWidgetExtension.appex"; path = "ChristmasTreeWidgetExtension.appex"; sourceTree = BUILT_PRODUCTS_DIR; fileEncoding = undefined; lastKnownFileType = undefined; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; };
-		28BF554CAE224A60B9654FFF /* TreeActivityAttributes.swift */ = {isa = PBXFileReference; name = "TreeActivityAttributes.swift"; path = "TreeActivityAttributes.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
-		FB358A3B6ACE43A3B292E2B7 /* ChristmasTreeLiveActivity.swift */ = {isa = PBXFileReference; name = "ChristmasTreeLiveActivity.swift"; path = "ChristmasTreeLiveActivity.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
-		D8CCDF03D5BF48538FD2BBFF /* ChristmasTreeWidgetBundle.swift */ = {isa = PBXFileReference; name = "ChristmasTreeWidgetBundle.swift"; path = "ChristmasTreeWidgetBundle.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
-		C102C9CEC6BE44DFA573FCCB /* Info.plist */ = {isa = PBXFileReference; name = "Info.plist"; path = "Info.plist"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = text.plist.xml; explicitFileType = undefined; includeInIndex = 0; };
-		E1F2EED421034180BCE52EA8 /* ChristmasTreeWidgetExtension.entitlements */ = {isa = PBXFileReference; name = "ChristmasTreeWidgetExtension.entitlements"; path = "ChristmasTreeWidgetExtension.entitlements"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		6E537DB75DFE424A8E717782 /* TreeActivityAttributes.swift */ = {isa = PBXFileReference; name = "TreeActivityAttributes.swift"; path = "ASCIIChristmasTree/TreeActivityAttributes.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
+		0CEE63F0079942FC848A0970 /* BackgroundLocationKeeper.swift */ = {isa = PBXFileReference; name = "BackgroundLocationKeeper.swift"; path = "ASCIIChristmasTree/BackgroundLocationKeeper.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
+		663C640BB82A429CA8D73DD9 /* TreeLiveActivityModule.swift */ = {isa = PBXFileReference; name = "TreeLiveActivityModule.swift"; path = "ASCIIChristmasTree/TreeLiveActivityModule.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
+		EC9DFE8B8F4E448CB43156FE /* TreeLiveActivityModule.m */ = {isa = PBXFileReference; name = "TreeLiveActivityModule.m"; path = "ASCIIChristmasTree/TreeLiveActivityModule.m"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; explicitFileType = undefined; includeInIndex = 0; };
+		7B3EE169E4B74DCC9A40E83B /* ChristmasTreeWidgetExtension.appex */ = {isa = PBXFileReference; name = "ChristmasTreeWidgetExtension.appex"; path = "ChristmasTreeWidgetExtension.appex"; sourceTree = BUILT_PRODUCTS_DIR; fileEncoding = undefined; lastKnownFileType = undefined; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; };
+		83787496B38A4DEA9C806DDF /* TreeActivityAttributes.swift */ = {isa = PBXFileReference; name = "TreeActivityAttributes.swift"; path = "TreeActivityAttributes.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
+		8563452BD8594C3EAB012FF0 /* ChristmasTreeLiveActivity.swift */ = {isa = PBXFileReference; name = "ChristmasTreeLiveActivity.swift"; path = "ChristmasTreeLiveActivity.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
+		18C69CAE44914B20B0247BE7 /* ChristmasTreeWidgetBundle.swift */ = {isa = PBXFileReference; name = "ChristmasTreeWidgetBundle.swift"; path = "ChristmasTreeWidgetBundle.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
+		4158AA31C39E465EBA89B9D9 /* Info.plist */ = {isa = PBXFileReference; name = "Info.plist"; path = "Info.plist"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = text.plist.xml; explicitFileType = undefined; includeInIndex = 0; };
+		896234E5262149CD9795B120 /* ChristmasTreeWidgetExtension.entitlements */ = {isa = PBXFileReference; name = "ChristmasTreeWidgetExtension.entitlements"; path = "ChristmasTreeWidgetExtension.entitlements"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -48,7 +50,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		6A2A6D364604483ABA599568 /* Frameworks */ = {
+		0364F0F1B5A14FA7BCC9D8B9 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -67,9 +69,10 @@
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
 				13B07FB61A68108700A75B9A /* Info.plist */,
 				AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */,
-				52D7D26BB5D846E9900542E5 /* TreeActivityAttributes.swift */,
-				6A9A65631FBB49B1AEAF921A /* TreeLiveActivityModule.swift */,
-				0BA231B7D6D042399D551150 /* TreeLiveActivityModule.m */,
+				6E537DB75DFE424A8E717782 /* TreeActivityAttributes.swift */,
+				0CEE63F0079942FC848A0970 /* BackgroundLocationKeeper.swift */,
+				663C640BB82A429CA8D73DD9 /* TreeLiveActivityModule.swift */,
+				EC9DFE8B8F4E448CB43156FE /* TreeLiveActivityModule.m */,
 			);
 			name = ASCIIChristmasTree;
 			sourceTree = "<group>";
@@ -96,7 +99,7 @@
 				832341AE1AAA6A7D00B99B32 /* Libraries */,
 				83CBBA001A601CBA00E9B192 /* Products */,
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
-				060414D5230A48A8A6523AB1 /* ChristmasTreeWidgetExtension */,
+				93C07ECDAA514C4595F86067 /* ChristmasTreeWidgetExtension */,
 			);
 			indentWidth = 2;
 			sourceTree = "<group>";
@@ -107,7 +110,7 @@
 			isa = PBXGroup;
 			children = (
 				13B07F961A680F5B00A75B9A /* ASCIIChristmasTree.app */,
-				16B5C469346A46D9BD2E4937 /* ChristmasTreeWidgetExtension.appex */,
+				7B3EE169E4B74DCC9A40E83B /* ChristmasTreeWidgetExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -121,14 +124,14 @@
 			path = ASCIIChristmasTree/Supporting;
 			sourceTree = "<group>";
 		};
-		060414D5230A48A8A6523AB1 /* ChristmasTreeWidgetExtension */ = {
+		93C07ECDAA514C4595F86067 /* ChristmasTreeWidgetExtension */ = {
 			isa = PBXGroup;
 			children = (
-				28BF554CAE224A60B9654FFF /* TreeActivityAttributes.swift */,
-				FB358A3B6ACE43A3B292E2B7 /* ChristmasTreeLiveActivity.swift */,
-				D8CCDF03D5BF48538FD2BBFF /* ChristmasTreeWidgetBundle.swift */,
-				C102C9CEC6BE44DFA573FCCB /* Info.plist */,
-				E1F2EED421034180BCE52EA8 /* ChristmasTreeWidgetExtension.entitlements */,
+				83787496B38A4DEA9C806DDF /* TreeActivityAttributes.swift */,
+				8563452BD8594C3EAB012FF0 /* ChristmasTreeLiveActivity.swift */,
+				18C69CAE44914B20B0247BE7 /* ChristmasTreeWidgetBundle.swift */,
+				4158AA31C39E465EBA89B9D9 /* Info.plist */,
+				896234E5262149CD9795B120 /* ChristmasTreeWidgetExtension.entitlements */,
 			);
 			name = ChristmasTreeWidgetExtension;
 			path = ChristmasTreeWidgetExtension;
@@ -147,29 +150,29 @@
 				13B07F8E1A680F5B00A75B9A /* Resources */,
 				00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */,
 				800E24972A6A228C8D4807E9 /* [CP] Copy Pods Resources */,
-				22B7E845B72D441E812EDE26 /* Copy Files */,
+				74B1CF178EE44986A1E6D714 /* Copy Files */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				E1BD44153B484E649CDC5011 /* PBXTargetDependency */,
+				F773E18C110445ACBF578D00 /* PBXTargetDependency */,
 			);
 			name = ASCIIChristmasTree;
 			productName = ASCIIChristmasTree;
 			productReference = 13B07F961A680F5B00A75B9A /* ASCIIChristmasTree.app */;
 			productType = "com.apple.product-type.application";
 		};
-		8F64325655834490827A49C2 /* "ChristmasTreeWidgetExtension" */ = {
+		922E1B75D1D24DA9969B6E0E /* "ChristmasTreeWidgetExtension" */ = {
 			isa = PBXNativeTarget;
 			name = "ChristmasTreeWidgetExtension";
 			productName = "ChristmasTreeWidgetExtension";
-			productReference = 16B5C469346A46D9BD2E4937;
+			productReference = 7B3EE169E4B74DCC9A40E83B;
 			productType = "com.apple.product-type.app-extension";
-			buildConfigurationList = 817EB0C743AB4D74A4E849A2;
+			buildConfigurationList = 3EC4A04226F3418296DAE16E;
 			buildPhases = (
-				8E70FD070AAD40C0B44C4A18 /* Sources */,
-				6A2A6D364604483ABA599568 /* Frameworks */,
-				7E8B174681B9413CB4C9D88A /* Resources */,
+				34B07AA703854AD5AB39B764 /* Sources */,
+				0364F0F1B5A14FA7BCC9D8B9 /* Frameworks */,
+				7DB9A87A62AE4F25830C1998 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -187,7 +190,7 @@
 					13B07F861A680F5B00A75B9A = {
 						LastSwiftMigration = 1250;
 					};
-					8F64325655834490827A49C2 = {
+					922E1B75D1D24DA9969B6E0E = {
 						CreatedOnToolsVersion = 16.4;
 						ProvisioningStyle = Automatic;
 					};
@@ -207,7 +210,7 @@
 			projectRoot = "";
 			targets = (
 				13B07F861A680F5B00A75B9A /* ASCIIChristmasTree */,
-				8F64325655834490827A49C2 /* "ChristmasTreeWidgetExtension" */,
+				922E1B75D1D24DA9969B6E0E /* "ChristmasTreeWidgetExtension" */,
 			);
 		};
 /* End PBXProject section */
@@ -223,7 +226,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		7E8B174681B9413CB4C9D88A /* Resources */ = {
+		7DB9A87A62AE4F25830C1998 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -302,19 +305,20 @@
 			buildActionMask = 2147483647;
 			files = (
 				F11748422D0307B40044C1D9 /* AppDelegate.swift in Sources */,
-				27E915DADF11457690AE440C /* TreeActivityAttributes.swift in Sources */,
-				9F027DF474104577BED37960 /* TreeLiveActivityModule.swift in Sources */,
-				F8A6087AB14749A788AD6C1D /* TreeLiveActivityModule.m in Sources */,
+				B257CEDDF8F848C4A452173F /* TreeActivityAttributes.swift in Sources */,
+				FDDC6929215145999ADEB584 /* BackgroundLocationKeeper.swift in Sources */,
+				75EBA9ACC5554FD6A0280E7B /* TreeLiveActivityModule.swift in Sources */,
+				3B507F168647438F81560124 /* TreeLiveActivityModule.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		8E70FD070AAD40C0B44C4A18 /* Sources */ = {
+		34B07AA703854AD5AB39B764 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				BBF057BEC638422C9BBDE1F4 /* TreeActivityAttributes.swift in Sources */,
-				9A70A8702859409FB42A46F1 /* ChristmasTreeLiveActivity.swift in Sources */,
-				DE39B9F31A584E1A97DE16B7 /* ChristmasTreeWidgetBundle.swift in Sources */,
+				B059B9A7FAA7484FA8EDAAAF /* TreeActivityAttributes.swift in Sources */,
+				45DD96B100244B9791C53A0B /* ChristmasTreeLiveActivity.swift in Sources */,
+				1D91EE771AB2405395AD18BA /* ChristmasTreeWidgetBundle.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -494,7 +498,7 @@
 			};
 			name = Release;
 		};
-		27CCC5CC7DE246A3B86E40EA /* Debug */ = {
+		C37D07C9D25747E2B090F280 /* Debug */ = {
 			name = Debug;
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -528,7 +532,7 @@
 				TARGETED_DEVICE_FAMILY = "1";
 			};
 		};
-		876854340F64409D819E4E8F /* Release */ = {
+		62526462511E4D7F8C6B0B6A /* Release */ = {
 			name = Release;
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -579,11 +583,11 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		817EB0C743AB4D74A4E849A2 /* Build configuration list for PBXNativeTarget "ChristmasTreeWidgetExtension" */ = {
+		3EC4A04226F3418296DAE16E /* Build configuration list for PBXNativeTarget "ChristmasTreeWidgetExtension" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				27CCC5CC7DE246A3B86E40EA /* Debug */,
-				876854340F64409D819E4E8F /* Release */,
+				C37D07C9D25747E2B090F280 /* Debug */,
+				62526462511E4D7F8C6B0B6A /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -591,11 +595,11 @@
 /* End XCConfigurationList section */
 
 /* Begin PBXCopyFilesBuildPhase section */
-		22B7E845B72D441E812EDE26 /* Copy Files */ = {
+		74B1CF178EE44986A1E6D714 /* Copy Files */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				66061BB10F1A456E8A0CC8E8 /* ChristmasTreeWidgetExtension.appex in Copy Files */,
+				18F395B8424B401EA23C956B /* ChristmasTreeWidgetExtension.appex in Copy Files */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			name = "Embed Foundation Extensions";
@@ -605,19 +609,19 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		E1BD44153B484E649CDC5011 /* PBXTargetDependency */ = {
+		F773E18C110445ACBF578D00 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = 8F64325655834490827A49C2 /* "ChristmasTreeWidgetExtension" */;
-			targetProxy = D067576C83C0419C94590643 /* PBXContainerItemProxy */;
+			target = 922E1B75D1D24DA9969B6E0E /* "ChristmasTreeWidgetExtension" */;
+			targetProxy = D5E423ACA9C3447FAE65C6C7 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
 /* Begin PBXContainerItemProxy section */
-		D067576C83C0419C94590643 /* PBXContainerItemProxy */ = {
+		D5E423ACA9C3447FAE65C6C7 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 83CBB9F71A601CBA00E9B192 /* Project object */;
 			proxyType = 1;
-			remoteGlobalIDString = 8F64325655834490827A49C2;
+			remoteGlobalIDString = 922E1B75D1D24DA9969B6E0E;
 			remoteInfo = "ChristmasTreeWidgetExtension";
 		};
 /* End PBXContainerItemProxy section */

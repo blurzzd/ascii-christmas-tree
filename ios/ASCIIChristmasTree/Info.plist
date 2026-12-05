@@ -44,12 +44,20 @@
       <key>NSAllowsLocalNetworking</key>
       <true/>
     </dict>
+    <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+    <string>Allow Always location access if you enable the optional Background GPS Keep-Alive toggle so your Dynamic Island Christmas tree can keep twinkling in the background.</string>
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>ASCII Christmas Tree can optionally listen to low-power location updates to keep your Dynamic Island Christmas tree twinkling in the background.</string>
     <key>NSSupportsLiveActivities</key>
     <true/>
     <key>NSSupportsLiveActivitiesFrequentUpdates</key>
-    <false/>
+    <true/>
     <key>RCTNewArchEnabled</key>
     <true/>
+    <key>UIBackgroundModes</key>
+    <array>
+      <string>location</string>
+    </array>
     <key>UILaunchStoryboardName</key>
     <string>SplashScreen</string>
     <key>UIRequiredDeviceCapabilities</key>

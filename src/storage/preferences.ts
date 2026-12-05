@@ -54,6 +54,10 @@ export async function loadPreferences(): Promise<TreePreferences> {
         typeof parsed.snowfallEnabled === 'boolean'
           ? parsed.snowfallEnabled
           : DEFAULT_PREFERENCES.snowfallEnabled,
+      backgroundGpsEnabled:
+        typeof parsed.backgroundGpsEnabled === 'boolean'
+          ? parsed.backgroundGpsEnabled
+          : DEFAULT_PREFERENCES.backgroundGpsEnabled,
       subtitle:
         typeof parsed.subtitle === 'string' && parsed.subtitle.trim().length > 0
           ? parsed.subtitle.slice(0, 28)

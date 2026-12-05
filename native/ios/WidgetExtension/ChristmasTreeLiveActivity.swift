@@ -29,8 +29,11 @@ extension Color {
     }
 }
 
-// MARK: - Monospaced Colorized ASCII Tree Renderer
+// MARK: - Lightweight Monospaced AttributedString ASCII Tree Renderer
 
+/// Renders the entire ASCII Christmas tree as a single SwiftUI Text(AttributedString)
+/// with run-length color coalescing so the archived WidgetKit view stays tiny and
+/// never triggers Dynamic Island archive-size or memory dismissals.
 @available(iOS 16.2, *)
 private struct ASCIITreeCanvas: View {
     let state: TreeActivityAttributes.ContentState
@@ -43,19 +46,44 @@ private struct ASCIITreeCanvas: View {
     private static let snowSet: Set<Character> = ["·", "˙", "❄", "˚", ",", "."]
 
     var body: some View {
+        Text(buildAttributedTree())
+            .font(.system(size: fontSize, weight: .semibold, design: .monospaced))
+            .multilineTextAlignment(.center)
+            .lineSpacing(1)
+            .minimumScaleFactor(0.65)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func buildAttributedTree() -> AttributedString {
         let foliageColor = Color(hex: state.foliageHex)
         let starColor = Color(hex: state.starHex)
         let ornamentPrimary = Color(hex: state.ornamentPrimaryHex)
         let ornamentSecondary = Color(hex: state.ornamentSecondaryHex)
         let trunkColor = Color(hex: state.trunkHex)
-        let snowColor = Color(hex: state.snowHex)
+        let snowColor = Color(hex: state.snowHex).opacity(0.88)
         let totalRows = state.treeLines.count
 
-        VStack(alignment: .center, spacing: 1) {
-            ForEach(Array(state.treeLines.enumerated()), id: \.offset) { rowIndex, line in
-                styledRow(
-                    line: line,
+        var output = AttributedString()
+
+        for (rowIndex, line) in state.treeLines.enumerated() {
+            var currentRun = ""
+            var currentColor: Color?
+
+            func flushRun() {
+                guard !currentRun.isEmpty else { return }
+                var segment = AttributedString(currentRun)
+                if let col = currentColor {
+                    segment.foregroundColor = col
+                }
+                output.append(segment)
+                currentRun = ""
+            }
+
+            for (colIndex, ch) in line.enumerated() {
+                let color = colorForCharacter(
+                    ch,
                     rowIndex: rowIndex,
+                    colIndex: colIndex,
                     totalRows: totalRows,
                     foliageColor: foliageColor,
                     starColor: starColor,
@@ -64,42 +92,23 @@ private struct ASCIITreeCanvas: View {
                     trunkColor: trunkColor,
                     snowColor: snowColor
                 )
-                .font(.system(size: fontSize, weight: .semibold, design: .monospaced))
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+
+                if currentColor == color {
+                    currentRun.append(ch)
+                } else {
+                    flushRun()
+                    currentColor = color
+                    currentRun = String(ch)
+                }
+            }
+            flushRun()
+
+            if rowIndex < totalRows - 1 {
+                output.append(AttributedString("\n"))
             }
         }
-        .shadow(color: starColor.opacity(0.32), radius: 5, x: 0, y: 0)
-    }
 
-    private func styledRow(
-        line: String,
-        rowIndex: Int,
-        totalRows: Int,
-        foliageColor: Color,
-        starColor: Color,
-        ornamentPrimary: Color,
-        ornamentSecondary: Color,
-        trunkColor: Color,
-        snowColor: Color
-    ) -> Text {
-        var combined = Text("")
-        for (colIndex, ch) in line.enumerated() {
-            let color = colorForCharacter(
-                ch,
-                rowIndex: rowIndex,
-                colIndex: colIndex,
-                totalRows: totalRows,
-                foliageColor: foliageColor,
-                starColor: starColor,
-                ornamentPrimary: ornamentPrimary,
-                ornamentSecondary: ornamentSecondary,
-                trunkColor: trunkColor,
-                snowColor: snowColor
-            )
-            combined = combined + Text(String(ch)).foregroundColor(color)
-        }
-        return combined
+        return output
     }
 
     private func colorForCharacter(
@@ -115,7 +124,7 @@ private struct ASCIITreeCanvas: View {
         snowColor: Color
     ) -> Color {
         if ch == " " {
-            return .clear
+            return foliageColor
         }
         if rowIndex == 0 && (Self.starSet.contains(ch) || ch == "*" || ch == "+" || ch == "^") {
             return starColor
@@ -133,7 +142,7 @@ private struct ASCIITreeCanvas: View {
             return ornamentSecondary
         }
         if Self.snowSet.contains(ch) {
-            return snowColor.opacity(0.88)
+            return snowColor
         }
         if Self.trunkSet.contains(ch) {
             return trunkColor
@@ -149,22 +158,29 @@ private struct MiniTreeGlyph: View {
     let state: TreeActivityAttributes.ContentState
 
     var body: some View {
-        let starColor = Color(hex: state.starHex)
-        let foliageColor = Color(hex: state.foliageHex)
-        let ornamentColor = Color(hex: state.ornamentPrimaryHex)
-
-        VStack(spacing: -2) {
-            Text(state.minimalSymbol)
-                .font(.system(size: 7, weight: .bold, design: .monospaced))
-                .foregroundColor(starColor)
-                .shadow(color: starColor.opacity(0.85), radius: 2)
-            (
-                Text("/").foregroundColor(foliageColor)
-                + Text("o").foregroundColor(ornamentColor)
-                + Text("\\").foregroundColor(foliageColor)
-            )
+        Text(buildMiniGlyph())
             .font(.system(size: 7, weight: .bold, design: .monospaced))
-        }
+            .multilineTextAlignment(.center)
+            .lineSpacing(-2)
+    }
+
+    private func buildMiniGlyph() -> AttributedString {
+        var top = AttributedString("\(state.minimalSymbol)\n")
+        top.foregroundColor = Color(hex: state.starHex)
+
+        var left = AttributedString("/")
+        left.foregroundColor = Color(hex: state.foliageHex)
+
+        var mid = AttributedString("o")
+        mid.foregroundColor = Color(hex: state.ornamentPrimaryHex)
+
+        var right = AttributedString("\\")
+        right.foregroundColor = Color(hex: state.foliageHex)
+
+        top.append(left)
+        top.append(mid)
+        top.append(right)
+        return top
     }
 }
 
@@ -176,17 +192,15 @@ private struct LockScreenTreeView: View {
 
     var body: some View {
         let state = context.state
-        let bgColor = Color(hex: state.backgroundHex)
         let accentColor = Color(hex: state.accentHex)
         let starColor = Color(hex: state.starHex)
         let snowColor = Color(hex: state.snowHex)
 
         HStack(spacing: 14) {
             ASCIITreeCanvas(state: state, fontSize: 11)
-                .frame(minWidth: 112)
-                .padding(.vertical, 4)
+                .padding(.vertical, 2)
 
-            VStack(alignment: .leading, spacing: 5) {
+            VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 5) {
                     Text(state.minimalSymbol)
                         .foregroundColor(starColor)
@@ -223,13 +237,6 @@ private struct LockScreenTreeView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .background(
-            LinearGradient(
-                colors: [bgColor, Color.black.opacity(0.92)],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-        )
     }
 }
 
@@ -293,7 +300,6 @@ public struct ChristmasTreeLiveActivity: Widget {
                 Text(state.compactTrailing)
                     .font(.system(size: 12, weight: .bold, design: .monospaced))
                     .foregroundColor(starColor)
-                    .shadow(color: starColor.opacity(0.7), radius: 3)
                     .padding(.trailing, 2)
             } minimal: {
                 MiniTreeGlyph(state: state)

@@ -18,7 +18,10 @@
       "buildNumber": "1",
       "infoPlist": {
         "NSSupportsLiveActivities": true,
-        "NSSupportsLiveActivitiesFrequentUpdates": false
+        "NSSupportsLiveActivitiesFrequentUpdates": true,
+        "UIBackgroundModes": ["location"],
+        "NSLocationWhenInUseUsageDescription": "ASCII Christmas Tree can optionally listen to low-power location updates to keep your Dynamic Island Christmas tree twinkling in the background.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "Allow Always location access if you enable the optional Background GPS Keep-Alive toggle so your Dynamic Island Christmas tree can keep twinkling in the background."
       }
     },
     "plugins": [

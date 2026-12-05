@@ -31,7 +31,20 @@ function copyFile(src, dest) {
 function withLiveActivityInfoPlist(config) {
   return withInfoPlist(config, (modConfig) => {
     modConfig.modResults.NSSupportsLiveActivities = true;
-    modConfig.modResults.NSSupportsLiveActivitiesFrequentUpdates = false;
+    modConfig.modResults.NSSupportsLiveActivitiesFrequentUpdates = true;
+    modConfig.modResults.NSLocationWhenInUseUsageDescription =
+      'ASCII Christmas Tree can optionally listen to low-power location updates to keep your Dynamic Island Christmas tree twinkling in the background.';
+    modConfig.modResults.NSLocationAlwaysAndWhenInUseUsageDescription =
+      'Allow Always location access if you enable the optional Background GPS Keep-Alive toggle so your Dynamic Island Christmas tree can keep twinkling in the background.';
+
+    const existingModes = Array.isArray(modConfig.modResults.UIBackgroundModes)
+      ? [...modConfig.modResults.UIBackgroundModes]
+      : [];
+    if (!existingModes.includes('location')) {
+      existingModes.push('location');
+    }
+    modConfig.modResults.UIBackgroundModes = existingModes;
+
     return modConfig;
   });
 }
@@ -64,10 +77,14 @@ function withNativeFilesCopy(config) {
       const widgetDir = path.join(iosRoot, WIDGET_TARGET_NAME);
       const nativeRoot = path.join(projectRoot, 'native', 'ios');
 
-      // Main app native files (shared ActivityAttributes + RN bridge)
+      // Main app native files (shared ActivityAttributes + RN bridge + optional GPS keeper)
       copyFile(
         path.join(nativeRoot, 'Shared', 'TreeActivityAttributes.swift'),
         path.join(mainAppDir, 'TreeActivityAttributes.swift')
+      );
+      copyFile(
+        path.join(nativeRoot, 'MainApp', 'BackgroundLocationKeeper.swift'),
+        path.join(mainAppDir, 'BackgroundLocationKeeper.swift')
       );
       copyFile(
         path.join(nativeRoot, 'MainApp', 'TreeLiveActivityModule.swift'),
@@ -142,9 +159,10 @@ function withWidgetExtensionTarget(config) {
     const buildNumber =
       config.ios && config.ios.buildNumber ? String(config.ios.buildNumber) : '1';
 
-    // Ensure main app target compiles the shared ActivityAttributes + RN bridge
+    // Ensure main app target compiles the shared ActivityAttributes + RN bridge + GPS keeper
     const mainAppSources = [
       `${appName}/TreeActivityAttributes.swift`,
+      `${appName}/BackgroundLocationKeeper.swift`,
       `${appName}/TreeLiveActivityModule.swift`,
       `${appName}/TreeLiveActivityModule.m`,
     ];

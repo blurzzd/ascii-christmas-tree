@@ -21,6 +21,7 @@ import {
   endTreeLiveActivity,
   getLiveActivityStatus,
   LIVE_ACTIVITY_TWINKLE_INTERVAL_MS,
+  setBackgroundGpsKeepAlive,
   startTreeLiveActivity,
   updateTreeLiveActivity,
 } from './src/native/liveActivity';
@@ -50,6 +51,7 @@ function MainScreen(): React.JSX.Element {
 
   // Separate restrained frame counter for ActivityKit updates
   const liveActivityFrameRef = useRef(0);
+  const lastSyncedPrefsRef = useRef<string | null>(null);
   const [liveStatus, setLiveStatus] = useState<LiveActivityStatus>({
     isSupported: Platform.OS === 'ios',
     areActivitiesEnabled: false,
@@ -116,15 +118,27 @@ function MainScreen(): React.JSX.Element {
   }, [prefs.twinklingEnabled]);
 
   // Sync user configuration changes to an already-running Live Activity
+  // (skip firing immediately right after startActivity already sent the same prefs)
   useEffect(() => {
     if (!hydrated || !liveStatus.isActive) return;
+    const serialized = JSON.stringify(prefs);
+    if (lastSyncedPrefsRef.current === serialized) {
+      return;
+    }
+    lastSyncedPrefsRef.current = serialized;
     const payload = buildLiveActivityPayload(prefs, liveActivityFrameRef.current);
     void updateTreeLiveActivity(payload);
   }, [hydrated, liveStatus.isActive, prefs]);
 
-  // Restrained, policy-friendly Live Activity twinkle cadence while app is foregrounded
+  // Restrained foreground twinkle cadence when Background GPS Keep-Alive is OFF
+  // (when Background GPS Keep-Alive is ON, native Swift paces the 15s updates cleanly)
   useEffect(() => {
-    if (!liveStatus.isActive || !prefs.twinklingEnabled || appState !== 'active') {
+    if (
+      !liveStatus.isActive ||
+      !prefs.twinklingEnabled ||
+      prefs.backgroundGpsEnabled ||
+      appState !== 'active'
+    ) {
       return;
     }
 
@@ -160,18 +174,25 @@ function MainScreen(): React.JSX.Element {
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       }
       liveActivityFrameRef.current = previewFrameIdx;
+      lastSyncedPrefsRef.current = JSON.stringify(prefs);
       const payload = buildLiveActivityPayload(prefs, liveActivityFrameRef.current);
-      const { activityId, warning } = await startTreeLiveActivity(payload);
+      const { activityId, backgroundGpsActive, locationAuthStatus, warning } =
+        await startTreeLiveActivity(payload);
       setLiveStatus((prev) => ({
         ...prev,
         isSupported: true,
         areActivitiesEnabled: true,
         isActive: true,
         activityId,
+        backgroundGpsActive,
+        locationAuthStatus,
         reason: warning,
       }));
       setFeedback(
-        warning ?? 'Live Activity started in Dynamic Island & Lock Screen.'
+        warning ??
+          (prefs.backgroundGpsEnabled
+            ? 'Live Activity started with Background GPS Keep-Alive (15s twinkle).'
+            : 'Live Activity started in Dynamic Island & Lock Screen.')
       );
     } catch (error) {
       const msg =
@@ -223,6 +244,47 @@ function MainScreen(): React.JSX.Element {
       setBusyAction(null);
     }
   }, [liveStatus.isActive, prefs, triggerHaptic]);
+
+  const handleToggleBackgroundGps = useCallback(
+    async (enabled: boolean) => {
+      updatePref('backgroundGpsEnabled', enabled);
+      try {
+        const res = await setBackgroundGpsKeepAlive(enabled);
+        setLiveStatus((prev) => ({
+          ...prev,
+          backgroundGpsActive: res.backgroundGpsActive,
+          locationAuthStatus: res.locationAuthStatus,
+        }));
+        if (enabled && res.locationAuthStatus === 'denied') {
+          setFeedback(
+            'Location permission is denied. Enable "Always" in iOS Settings -> ASCII Christmas Tree -> Location for background twinkling.'
+          );
+        } else if (enabled) {
+          setFeedback(
+            'Background GPS Keep-Alive enabled. Choose "Always Allow" in iOS Settings for uninterrupted background twinkling.'
+          );
+        }
+      } catch {
+        // Non-iOS or unlinked runtime
+      }
+    },
+    [updatePref]
+  );
+
+  const locationStatusLabel = useMemo(() => {
+    switch (liveStatus.locationAuthStatus) {
+      case 'authorizedAlways':
+        return 'GPS: Always Allowed';
+      case 'authorizedWhenInUse':
+        return 'GPS: When In Use (set Always in Settings)';
+      case 'denied':
+        return 'GPS: Denied in iOS Settings';
+      case 'restricted':
+        return 'GPS: Restricted';
+      default:
+        return prefs.backgroundGpsEnabled ? 'GPS: Permission Requested' : 'GPS: Off';
+    }
+  }, [liveStatus.locationAuthStatus, prefs.backgroundGpsEnabled]);
 
   return (
     <SafeAreaView
@@ -520,6 +582,23 @@ function MainScreen(): React.JSX.Element {
             <Switch
               value={prefs.snowfallEnabled}
               onValueChange={(val) => updatePref('snowfallEnabled', val)}
+              trackColor={{ false: '#334155', true: activeTheme.accentHex }}
+              thumbColor="#FFFFFF"
+            />
+          </View>
+
+          <View style={styles.divider} />
+
+          <View style={styles.toggleRow}>
+            <View style={styles.toggleCopy}>
+              <Text style={styles.toggleTitle}>Background Keep-Alive (GPS)</Text>
+              <Text style={styles.toggleSubtitle}>
+                Listens to low-power location updates so native Swift keeps twinkling the Dynamic Island every 15s in the background ({locationStatusLabel}).
+              </Text>
+            </View>
+            <Switch
+              value={prefs.backgroundGpsEnabled}
+              onValueChange={(val) => void handleToggleBackgroundGps(val)}
               trackColor={{ false: '#334155', true: activeTheme.accentHex }}
               thumbColor="#FFFFFF"
             />
