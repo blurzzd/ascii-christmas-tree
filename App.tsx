@@ -161,16 +161,18 @@ function MainScreen(): React.JSX.Element {
       }
       liveActivityFrameRef.current = previewFrameIdx;
       const payload = buildLiveActivityPayload(prefs, liveActivityFrameRef.current);
-      const activityId = await startTreeLiveActivity(payload);
+      const { activityId, warning } = await startTreeLiveActivity(payload);
       setLiveStatus((prev) => ({
         ...prev,
         isSupported: true,
         areActivitiesEnabled: true,
         isActive: true,
         activityId,
-        reason: undefined,
+        reason: warning,
       }));
-      setFeedback('Live Activity started in Dynamic Island & Lock Screen.');
+      setFeedback(
+        warning ?? 'Live Activity started in Dynamic Island & Lock Screen.'
+      );
     } catch (error) {
       const msg =
         error instanceof Error ? error.message : 'Unable to start Live Activity.';

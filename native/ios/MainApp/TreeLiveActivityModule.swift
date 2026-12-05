@@ -3,9 +3,6 @@ import Foundation
 
 @objc(TreeLiveActivityModule)
 final class TreeLiveActivityModule: NSObject {
-    private static let appGroupIdentifier = "group.com.asciichristmastree.app"
-    private static let snapshotStorageKey = "latest_tree_activity_snapshot"
-
     @objc
     static func requiresMainQueueSetup() -> Bool {
         return false
@@ -27,6 +24,8 @@ final class TreeLiveActivityModule: NSObject {
             ]
             if !authInfo.areActivitiesEnabled {
                 result["reason"] = "Live Activities are disabled for ASCII Christmas Tree in iOS Settings."
+            } else if let extWarning = Self.extensionIntegrityWarning() {
+                result["reason"] = extWarning
             }
             resolve(result)
         } else {
@@ -63,7 +62,7 @@ final class TreeLiveActivityModule: NSObject {
 
         let designName = (payload["designName"] as? String) ?? "Classic Pine"
         let state = Self.makeContentState(from: payload)
-        Self.persistSnapshot(payload)
+        let extWarning = Self.extensionIntegrityWarning()
 
         Task {
             // End any existing ASCII tree Live Activity before creating a fresh one
@@ -83,7 +82,11 @@ final class TreeLiveActivityModule: NSObject {
                     content: content,
                     pushType: nil
                 )
-                resolve(["activityId": activity.id])
+                var response: [String: Any] = ["activityId": activity.id]
+                if let warning = extWarning {
+                    response["warning"] = warning
+                }
+                resolve(response)
             } catch {
                 let diag = Self.runtimeDiagnostics()
                 reject(
@@ -107,7 +110,6 @@ final class TreeLiveActivityModule: NSObject {
         }
 
         let state = Self.makeContentState(from: payload)
-        Self.persistSnapshot(payload)
 
         Task {
             guard let active = Activity<TreeActivityAttributes>.activities.first else {
@@ -165,25 +167,40 @@ final class TreeLiveActivityModule: NSObject {
         )
     }
 
+    /// Detects the two most common sideloading issues that cause Activity.request()
+    /// to succeed silently without displaying anything on the Dynamic Island / Lock Screen:
+    /// 1. The installer removed PlugIns/ChristmasTreeWidgetExtension.appex.
+    /// 2. The installer changed the main app's bundle ID without matching the extension's bundle ID prefix.
+    private static func extensionIntegrityWarning() -> String? {
+        let mainBundleId = Bundle.main.bundleIdentifier ?? ""
+        guard let plugInsURL = Bundle.main.builtInPlugInsURL,
+              let items = try? FileManager.default.contentsOfDirectory(atPath: plugInsURL.path),
+              let appexName = items.first(where: { $0.hasSuffix(".appex") }) else {
+            return "Widget Extension (.appex) was removed during installation. Re-install with App Extensions enabled so the Dynamic Island UI can render."
+        }
+
+        let appexURL = plugInsURL.appendingPathComponent(appexName)
+        if let extBundle = Bundle(url: appexURL),
+           let extId = extBundle.bundleIdentifier,
+           !mainBundleId.isEmpty,
+           !extId.hasPrefix(mainBundleId + ".") {
+            return "Widget Extension bundle ID (\(extId)) does not match host app (\(mainBundleId)). Re-sign both with matching bundle ID prefix."
+        }
+
+        return nil
+    }
+
     private static func runtimeDiagnostics() -> String {
         let bundleId = Bundle.main.bundleIdentifier ?? "nil"
         let plistFlag = Bundle.main.object(forInfoDictionaryKey: "NSSupportsLiveActivities")
         let plistDesc = plistFlag.map { String(describing: $0) } ?? "MISSING"
-        var hasWidgetExt = false
+        var appexDesc = "none"
         if let plugInsURL = Bundle.main.builtInPlugInsURL,
-           let items = try? FileManager.default.contentsOfDirectory(atPath: plugInsURL.path) {
-            hasWidgetExt = items.contains { $0.hasSuffix(".appex") }
+           let items = try? FileManager.default.contentsOfDirectory(atPath: plugInsURL.path),
+           let appexName = items.first(where: { $0.hasSuffix(".appex") }) {
+            let extId = Bundle(url: plugInsURL.appendingPathComponent(appexName))?.bundleIdentifier ?? "unknown"
+            appexDesc = "\(appexName)(\(extId))"
         }
-        return "bundle=\(bundleId), plistKey=\(plistDesc), appexPresent=\(hasWidgetExt)"
-    }
-
-    private static func persistSnapshot(_ payload: NSDictionary) {
-        guard let defaults = UserDefaults(suiteName: appGroupIdentifier) else {
-            return
-        }
-        if JSONSerialization.isValidJSONObject(payload),
-           let data = try? JSONSerialization.data(withJSONObject: payload) {
-            defaults.set(data, forKey: snapshotStorageKey)
-        }
+        return "bundle=\(bundleId), plistKey=\(plistDesc), appex=\(appexDesc)"
     }
 }

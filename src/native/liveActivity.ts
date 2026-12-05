@@ -4,7 +4,9 @@ import { LiveActivityPayload, LiveActivityStatus } from '../tree/types';
 
 interface NativeTreeLiveActivityModule {
   getStatus(): Promise<LiveActivityStatus>;
-  startActivity(payload: LiveActivityPayload): Promise<{ activityId: string }>;
+  startActivity(
+    payload: LiveActivityPayload
+  ): Promise<{ activityId: string; warning?: string }>;
   updateActivity(payload: LiveActivityPayload): Promise<{ updated: boolean; activityId: string | null }>;
   endActivity(): Promise<{ ended: boolean }>;
 }
@@ -48,14 +50,13 @@ export async function getLiveActivityStatus(): Promise<LiveActivityStatus> {
 
 export async function startTreeLiveActivity(
   payload: LiveActivityPayload
-): Promise<string> {
+): Promise<{ activityId: string; warning?: string }> {
   if (!nativeModule) {
     throw new Error(
       'Native Live Activity module is unavailable in this runtime. Use a native iOS build.'
     );
   }
-  const result = await nativeModule.startActivity(payload);
-  return result.activityId;
+  return nativeModule.startActivity(payload);
 }
 
 export async function updateTreeLiveActivity(

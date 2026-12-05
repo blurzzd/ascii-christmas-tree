@@ -8,7 +8,6 @@ const {
   IOSConfig,
 } = require('@expo/config-plugins');
 
-const APP_GROUP_ID = 'group.com.asciichristmastree.app';
 const WIDGET_TARGET_NAME = 'ChristmasTreeWidgetExtension';
 const WIDGET_BUNDLE_ID = 'com.asciichristmastree.app.ChristmasTreeWidget';
 const DEPLOYMENT_TARGET = '16.2';
@@ -38,16 +37,13 @@ function withLiveActivityInfoPlist(config) {
 }
 
 /**
- * 2. Configure App Groups entitlement on the main application target.
+ * 2. Keep entitlements minimal — ActivityKit transmits ContentState directly
+ *    without requiring custom App Groups, improving compatibility with free
+ *    Apple ID development signing and sideloading.
  */
-function withAppGroupEntitlement(config) {
+function withMinimalEntitlements(config) {
   return withEntitlementsPlist(config, (modConfig) => {
-    const existing = modConfig.modResults['com.apple.security.application-groups'];
-    const groups = Array.isArray(existing) ? [...existing] : [];
-    if (!groups.includes(APP_GROUP_ID)) {
-      groups.push(APP_GROUP_ID);
-    }
-    modConfig.modResults['com.apple.security.application-groups'] = groups;
+    delete modConfig.modResults['com.apple.security.application-groups'];
     return modConfig;
   });
 }
@@ -328,7 +324,7 @@ function withWidgetExtensionTarget(config) {
 
 function withDynamicIslandWidget(config) {
   config = withLiveActivityInfoPlist(config);
-  config = withAppGroupEntitlement(config);
+  config = withMinimalEntitlements(config);
   config = withNativeFilesCopy(config);
   config = withWidgetExtensionTarget(config);
   return config;

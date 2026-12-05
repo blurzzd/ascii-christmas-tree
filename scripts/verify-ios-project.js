@@ -51,17 +51,17 @@ check(
   /<key>NSSupportsLiveActivitiesFrequentUpdates<\/key>\s*<false\/>/.test(mainInfoPlist)
 );
 
-// 3. Entitlements App Group consistency
+// 3. Minimal entitlements (no unnecessary App Groups that break free-cert signing)
 const mainEntitlements = readText(`ios/${appName}/${appName}.entitlements`) || '';
 const widgetEntitlements =
   readText(`ios/${widgetName}/${widgetName}.entitlements`) || '';
 check(
-  'Main app entitlements include App Group',
-  mainEntitlements.includes('group.com.asciichristmastree.app')
+  'Main app entitlements plist is valid XML',
+  mainEntitlements.includes('<plist version="1.0">')
 );
 check(
-  'Widget extension entitlements include matching App Group',
-  widgetEntitlements.includes('group.com.asciichristmastree.app')
+  'Widget extension entitlements plist is valid XML',
+  widgetEntitlements.includes('<plist version="1.0">')
 );
 
 // 4. Widget Extension Info.plist extension point and Live Activities flag

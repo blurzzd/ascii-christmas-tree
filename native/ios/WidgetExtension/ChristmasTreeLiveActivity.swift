@@ -275,17 +275,16 @@ public struct ChristmasTreeLiveActivity: Widget {
                         .padding(.trailing, 4)
                 }
 
-                DynamicIslandExpandedRegion(.center) {
-                    ASCIITreeCanvas(state: state, fontSize: 11)
-                        .padding(.vertical, 2)
-                }
-
                 DynamicIslandExpandedRegion(.bottom) {
-                    Text("· \(state.subtitle) ·")
-                        .font(.system(size: 11, weight: .medium, design: .monospaced))
-                        .foregroundColor(snowColor.opacity(0.9))
-                        .lineLimit(1)
-                        .padding(.bottom, 2)
+                    VStack(spacing: 4) {
+                        ASCIITreeCanvas(state: state, fontSize: 11)
+                        Text("· \(state.subtitle) ·")
+                            .font(.system(size: 10, weight: .medium, design: .monospaced))
+                            .foregroundColor(snowColor.opacity(0.9))
+                            .lineLimit(1)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.bottom, 2)
                 }
             } compactLeading: {
                 MiniTreeGlyph(state: state)
@@ -299,6 +298,7 @@ public struct ChristmasTreeLiveActivity: Widget {
             } minimal: {
                 MiniTreeGlyph(state: state)
             }
+            .widgetURL(URL(string: "com.asciichristmastree.app://open"))
             .keylineTint(accentColor)
         }
     }
