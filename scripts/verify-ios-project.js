@@ -64,11 +64,15 @@ check(
   widgetEntitlements.includes('group.com.asciichristmastree.app')
 );
 
-// 4. Widget Extension Info.plist extension point
+// 4. Widget Extension Info.plist extension point and Live Activities flag
 const widgetInfoPlist = readText(`ios/${widgetName}/Info.plist`) || '';
 check(
   'Widget Info.plist declares com.apple.widgetkit-extension',
   widgetInfoPlist.includes('com.apple.widgetkit-extension')
+);
+check(
+  'Widget Info.plist enables NSSupportsLiveActivities',
+  /<key>NSSupportsLiveActivities<\/key>\s*<true\/>/.test(widgetInfoPlist)
 );
 
 // 5. Bridging header exposes RCTBridgeModule

@@ -285,7 +285,7 @@ function withWidgetExtensionTarget(config) {
           SWIFT_EMIT_LOC_STRINGS: 'YES',
           SWIFT_OPTIMIZATION_LEVEL: isRelease ? '"-O"' : '"-Onone"',
           SWIFT_VERSION: '5.0',
-          TARGETED_DEVICE_FAMILY: '"1,2"',
+          TARGETED_DEVICE_FAMILY: '"1"',
         });
       }
     }

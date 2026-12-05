@@ -85,9 +85,10 @@ final class TreeLiveActivityModule: NSObject {
                 )
                 resolve(["activityId": activity.id])
             } catch {
+                let diag = Self.runtimeDiagnostics()
                 reject(
                     "ACTIVITY_START_FAILED",
-                    "Could not start Live Activity: \(error.localizedDescription)",
+                    "Could not start Live Activity: \(error.localizedDescription) [\(diag)]",
                     error
                 )
             }
@@ -162,6 +163,18 @@ final class TreeLiveActivityModule: NSObject {
             backgroundHex: (payload["backgroundHex"] as? String) ?? fallback.backgroundHex,
             accentHex: (payload["accentHex"] as? String) ?? fallback.accentHex
         )
+    }
+
+    private static func runtimeDiagnostics() -> String {
+        let bundleId = Bundle.main.bundleIdentifier ?? "nil"
+        let plistFlag = Bundle.main.object(forInfoDictionaryKey: "NSSupportsLiveActivities")
+        let plistDesc = plistFlag.map { String(describing: $0) } ?? "MISSING"
+        var hasWidgetExt = false
+        if let plugInsURL = Bundle.main.builtInPlugInsURL,
+           let items = try? FileManager.default.contentsOfDirectory(atPath: plugInsURL.path) {
+            hasWidgetExt = items.contains { $0.hasSuffix(".appex") }
+        }
+        return "bundle=\(bundleId), plistKey=\(plistDesc), appexPresent=\(hasWidgetExt)"
     }
 
     private static func persistSnapshot(_ payload: NSDictionary) {

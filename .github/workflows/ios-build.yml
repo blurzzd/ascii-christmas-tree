@@ -105,10 +105,11 @@ jobs:
             exit 1
           fi
 
-          # Verify Live Activities plist flag inside the compiled bundle
+          # Verify Live Activities plist flag inside both host app and widget extension bundles
           LIVE_ACTIVITIES_FLAG=$(/usr/libexec/PlistBuddy -c "Print :NSSupportsLiveActivities" "${APP_PATH}/Info.plist" || echo "MISSING")
-          echo "Compiled Info.plist NSSupportsLiveActivities=${LIVE_ACTIVITIES_FLAG}"
-          if [ "${LIVE_ACTIVITIES_FLAG}" != "true" ]; then
+          WIDGET_LA_FLAG=$(/usr/libexec/PlistBuddy -c "Print :NSSupportsLiveActivities" "${WIDGET_PATH}/Info.plist" || echo "MISSING")
+          echo "Compiled Info.plist NSSupportsLiveActivities=${LIVE_ACTIVITIES_FLAG} (widget=${WIDGET_LA_FLAG})"
+          if [ "${LIVE_ACTIVITIES_FLAG}" != "true" ] || [ "${WIDGET_LA_FLAG}" != "true" ]; then
             echo "ERROR: NSSupportsLiveActivities is not enabled in compiled Info.plist"
             exit 1
           fi
