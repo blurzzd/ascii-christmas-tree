@@ -1,0 +1,156 @@
+name: iOS Unsigned IPA Build
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-unsigned-ipa:
+    name: Build Unsigned iOS IPA (Dynamic Island + Widget Extension)
+    runs-on: macos-15
+    timeout-minutes: 45
+
+    env:
+      CI: true
+      LANG: en_US.UTF-8
+      LC_ALL: en_US.UTF-8
+      NODE_OPTIONS: --max-old-space-size=4096
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Inspect macOS and Xcode toolchain
+        run: |
+          mkdir -p build/logs
+          sw_vers
+          xcode-select -p
+          xcodebuild -version
+          ls -d /Applications/Xcode*.app
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install JavaScript dependencies
+        run: npm ci
+
+      - name: Run TypeScript type check and lint
+        run: |
+          npm run typecheck
+          npm run lint
+
+      - name: Generate reproducible native iOS project (Expo Prebuild)
+        run: |
+          npx expo prebuild --platform ios --clean --no-install 2>&1 | tee build/logs/prebuild.log
+          npm run verify:ios
+
+      - name: Cache CocoaPods artifacts
+        uses: actions/cache@v4
+        with:
+          path: |
+            ios/Pods
+            ~/Library/Caches/CocoaPods
+            ~/.cocoapods
+          key: pods-macos-15-${{ hashFiles('package-lock.json', 'ios/Podfile', 'ios/Podfile.properties.json') }}
+          restore-keys: |
+            pods-macos-15-
+
+      - name: Install CocoaPods dependencies
+        run: |
+          cd ios
+          pod --version
+          pod install --repo-update 2>&1 | tee ../build/logs/pod-install.log
+
+      - name: Build and archive unsigned iOS app (Xcode)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -workspace ios/ASCIIChristmasTree.xcworkspace \
+            -scheme ASCIIChristmasTree \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            -archivePath build/ASCIIChristmasTree.xcarchive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_STYLE=Manual \
+            DEVELOPMENT_TEAM="" \
+            PROVISIONING_PROFILE_SPECIFIER="" \
+            archive 2>&1 | tee build/logs/xcodebuild-archive.log
+
+      - name: Package compiled .app into unsigned .ipa
+        run: |
+          set -euo pipefail
+          APP_PATH="build/ASCIIChristmasTree.xcarchive/Products/Applications/ASCIIChristmasTree.app"
+          WIDGET_PATH="${APP_PATH}/PlugIns/ChristmasTreeWidgetExtension.appex"
+          IPA_DIR="build/ipa"
+          IPA_PATH="build/ASCII-Christmas-Tree-unsigned.ipa"
+
+          if [ ! -d "${APP_PATH}" ]; then
+            echo "ERROR: Compiled .app bundle not found at ${APP_PATH}"
+            exit 1
+          fi
+
+          if [ ! -d "${WIDGET_PATH}" ]; then
+            echo "ERROR: Embedded Widget Extension not found at ${WIDGET_PATH}"
+            exit 1
+          fi
+
+          # Verify Live Activities plist flag inside the compiled bundle
+          LIVE_ACTIVITIES_FLAG=$(/usr/libexec/PlistBuddy -c "Print :NSSupportsLiveActivities" "${APP_PATH}/Info.plist" || echo "MISSING")
+          echo "Compiled Info.plist NSSupportsLiveActivities=${LIVE_ACTIVITIES_FLAG}"
+          if [ "${LIVE_ACTIVITIES_FLAG}" != "true" ]; then
+            echo "ERROR: NSSupportsLiveActivities is not enabled in compiled Info.plist"
+            exit 1
+          fi
+
+          # Verify JavaScript bundle was embedded for Release
+          if [ ! -f "${APP_PATH}/main.jsbundle" ]; then
+            echo "ERROR: main.jsbundle not found in compiled Release .app bundle"
+            exit 1
+          fi
+
+          rm -rf "${IPA_DIR}" "${IPA_PATH}"
+          mkdir -p "${IPA_DIR}/Payload"
+          ditto "${APP_PATH}" "${IPA_DIR}/Payload/ASCIIChristmasTree.app"
+
+          (
+            cd "${IPA_DIR}"
+            zip -r -y "../ASCII-Christmas-Tree-unsigned.ipa" Payload > ../logs/ipa-zip.log
+          )
+
+          # Verify IPA structure and integrity
+          if [ ! -s "${IPA_PATH}" ]; then
+            echo "ERROR: Unsigned IPA file missing or empty at ${IPA_PATH}"
+            exit 1
+          fi
+
+          unzip -t "${IPA_PATH}" > build/logs/ipa-verify.log
+          unzip -l "${IPA_PATH}" | grep -E "Payload/ASCIIChristmasTree\.app/(Info\.plist|main\.jsbundle|PlugIns/ChristmasTreeWidgetExtension\.appex/Info\.plist)"
+          ls -lh "${IPA_PATH}"
+
+      - name: Upload unsigned IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ASCII-Christmas-Tree-unsigned-ipa
+          path: build/ASCII-Christmas-Tree-unsigned.ipa
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Upload build logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-build-failure-logs
+          path: build/logs/
+          retention-days: 14
+          if-no-files-found: ignore

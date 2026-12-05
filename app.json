@@ -1,0 +1,36 @@
+{
+  "expo": {
+    "name": "ASCII Christmas Tree",
+    "slug": "ascii-christmas-tree",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#07110C"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.asciichristmastree.app",
+      "buildNumber": "1",
+      "infoPlist": {
+        "NSSupportsLiveActivities": true,
+        "NSSupportsLiveActivitiesFrequentUpdates": false
+      }
+    },
+    "plugins": [
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "deploymentTarget": "16.2"
+          }
+        }
+      ],
+      "./plugins/withDynamicIslandWidget"
+    ]
+  }
+}

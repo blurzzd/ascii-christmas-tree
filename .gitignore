@@ -1,0 +1,46 @@
+# Dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native build outputs (keep ios/ source project tracked, ignore Pods & Xcode artifacts)
+ios/Pods/
+ios/build/
+ios/DerivedData/
+ios/*.xcarchive
+ios/*.ipa
+*.xcuserstate
+*.xcuserdatad/
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+*.p12
+*.mobileprovision
+*.jks
+*.keystore
+
+# Android (unused)
+android/
+
+# Logs & caches
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+*.log
+.DS_Store
+Thumbs.db
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Editor
+.vscode/
+.idea/
